@@ -1,0 +1,1016 @@
+ ============================================================
+   CÔNG THỨC ĂN DẶM VỚI SET HẠT — CHÂU AN FOOD
+   script.js — dữ liệu + toàn bộ logic rendertương tác
+   ============================================================ 
+
+ ---------- 1. DỮ LIỆU ---------- 
+ category 'ngu-coc'  'hat-dinh-duong'  'dau'
+ ageStart số tháng tuổi khuyến nghị bắt đầu ăn (dùng để lọc)
+
+const SEEDS = [
+  {
+    id dau-ga,
+    name Đậu gà,
+    altName Chickpea,
+    category dau,
+    ageStart 7,
+    image assetsimagesdau-ga.jpg,
+    emojiIcon 🫛,
+    color #d9a441,
+    nutrition [Đạm thực vật, Chất xơ, Sắt, Folate, Magiê],
+    benefits Hỗ trợ tiêu hoá, cung cấp năng lượng bền, giúp bé phát triển cơ bắp và phòng ngừa thiếu máu nhẹ.,
+    soakTime Ngâm qua đêm (8–10 tiếng),
+    cookTime Hầm trong 40–60 phút,
+    prep [
+      Đậu gà rửa sạch, ngâm qua đêm cho hạt nở mềm.,
+      Luộchầm đậu đến khi mềm nhừ, dễ tán nhuyễn.,
+      Xay hoặc tán nhuyễn theo độ thô phù hợp với độ tuổi của bé.
+    ],
+    notes Cần nấu thật mềm và xaytán nhuyễn kỹ để tránh hóc nghẹn. Không nêm muối, đường cho bé dưới 1 tuổi.,
+    recipes [
+      {
+        title Cháo đậu gà bí đỏ,
+        ingredients [Cháo trắng 1.5 bát, Hạt đậu gà một muỗng canh, Bí đỏ 2 miếng, Phô mai, Nước lọc],
+        steps [
+          Đậu gà rửa sạch ngâm qua đêm để hạt đậu nở ra.,
+          Đậu sau khi ngâm cho vào nồi luộc chín tới khi mềm trong khoảng 40 phút.,
+          Bí đỏ gọt vỏ rửa sạch rồi mang đi cắt thành từng miếng nhỏ cho luộc chín rồi mang xay nhuyễn cùng với đậu gà.,
+          Cho cháo trắng vào nồi đợi đến khi cháo sôi lăn tăn thì cho hỗn hợp bí đỏ và đậu gà xay nhuyễn vào đảo đều.,
+          Rắc lên cháo một ít phô mai để tăng thêm phần hương vị cháo đậu gà cho bé.
+        ]
+      }
+    ]
+  },
+  {
+    id y-di,
+    name Ý dĩ,
+    altName Job's tears,
+    category ngu-coc,
+    ageStart 8,
+    image assetsimagesy-di.jpg,
+    emojiIcon 🌾,
+    color #c9b37e,
+    nutrition [Chất xơ, Vitamin B, Tinh bột dễ tiêu, Khoáng chất],
+    benefits Giúp thanh nhiệt, hỗ trợ tiêu hoá và bổ sung năng lượng nhẹ nhàng cho hệ tiêu hoá còn non nớt của bé.,
+    soakTime Ngâm 4 tiếng,
+    cookTime Hầm trong 20 phút,
+    prep [
+      Rửa sạch ý dĩ, ngâm 4 tiếng cho mềm.,
+      Luộc sơ khoảng 20 phút trước khi kết hợp nấu cháo.,
+      Xay hoặc tán nhuyễn theo độ thô phù hợp với bé.
+    ],
+    notes Ý dĩ có tính hàn nhẹ, chỉ nên cho bé ăn với lượng vừa phải và nấu thật kỹ.,
+    recipes [
+      {
+        title Cháo ý dĩ cá lóc bắp non,
+        ingredients [Cá lóc 1 con (khoảng 600gr), Bắp non 2 trái, Hạt ý dĩ 50gr, Gạo nếp 100gr],
+        steps [
+          Rửa sạch ý dĩ, ngâm trong 4 tiếng cho mềm rồi luộc trong vòng 20 phút.,
+          Cá lóc sơ chế, rửa sạch và rút xương. Nên luộc khoảng 10 phút để dễ chế biến. Băm nhuyễn hoặc xay nhuyễn thịt cá.,
+          Ngô non (trái bắp) sơ chế, nạo nhuyễn, sau đó cho vào nồi ninh cùng ý dĩ trong vòng 10 phút.,
+          Gạo sơ chế, ngâm qua đêm và ninh nhừ với nước.,
+          Cho hỗn hợp cháo trắng, ý dĩ, ngô non và cá lóc vào nồi và khuấy đều. Nấu trong vòng 15 phút là có thể cho bé dùng.
+        ]
+      }
+    ]
+  },
+  {
+    id ke-nep,
+    name Kê nếp,
+    altName Waxy millet,
+    category ngu-coc,
+    ageStart 6,
+    image assetsimageske-nep.jpg,
+    emojiIcon 🌾,
+    color #e8c468,
+    nutrition [Tinh bột dễ tiêu, Sắt, Vitamin B, Không chứa gluten],
+    benefits Dễ tiêu hoá, phù hợp cho bé mới bắt đầu ăn dặm, giúp bổ sung năng lượng và sắt.,
+    soakTime Ngâm 2 tiếng,
+    cookTime Nấu trong 5–10 phút,
+    prep [
+      Hạt kê rửa sạch, ngâm 2 tiếng cho mềm.,
+      Cho vào nồi nước nấu cùng cháo đến khi chín nhừ.,
+      Xaytán nhuyễn theo độ thô phù hợp với bé.
+    ],
+    notes Chọn kê nếp vàng, đãi sạch trấu để tránh lẫn sạn khi nấu.,
+    recipes [
+      {
+        title Cháo kê nếp nấu cá hồi,
+        ingredients [Cá hồi 200g, Hạt kê nếp vàng 100g, Ngò rí],
+        steps [
+          Hạt kê đem rửa sạch và ngâm trong nước 2 tiếng cho mềm. Cho hạt kê vào nồi nước nấu cháo.,
+          Cá hồi rửa sạch, có thể ngâm sữa tươi hoặc giấm trong 20 phút để khử mùi tanh, giúp thịt cá hồi thơm và béo hơn.,
+          Sau khi ngâm cá hồi, tiến hành lọc bỏ da và xương, thái thành miếng nhỏ.,
+          Khi cháo chín mềm thì cho cá hồi vào nấu chung thêm 5 phút.,
+          Tắt bếp, rắc một ít rau mùi tàu (ngò rí) lên trên để cháo thơm. Ba mẹ có thể cho bé thưởng thức khi còn nóng sẽ ngon hơn.
+        ]
+      }
+    ]
+  },
+  {
+    id dau-lang,
+    name Đậu lăng đỏ,
+    altName Red lentils,
+    category dau,
+    ageStart 7,
+    image assetsimagesdau-lang.jpg,
+    emojiIcon 🫘,
+    color #e08a4d,
+    nutrition [Đạm thực vật, Sắt, Folate, Chất xơ hoà tan],
+    benefits Nguồn đạm và sắt dồi dào cho bé ăn chayăn dặm, hỗ trợ phát triển trí não và phòng thiếu máu.,
+    soakTime Ngâm 4–6 tiếng (hoặc qua đêm),
+    cookTime Hầm trong 20–30 phút,
+    prep [
+      Đậu lăng rửa sạch, ngâm 4–6 tiếng hoặc qua đêm.,
+      Nấu nhừ thành cháo, không cần xay vì hạt đã tự mềm mịn.,
+      Kết hợp thêm đạm động vật và rau xanh khi nấu.
+    ],
+    notes Đậu lăng đỏ mềm và nấu nhanh hơn các loại đậu khác, rất tiện cho các bữa ăn dặm nhanh gọn.,
+    recipes [
+      {
+        title Cháo đậu lăng thịt heo,
+        ingredients [Thịt heo bằm 50g, Cải thìa 20g, Đậu lăng đỏ 70g, Ngò rí 2 nhánh, Dầu ăn dặm cho bé],
+        steps [
+          Đậu lăng rửa sạch, ngâm 4–6 tiếng hoặc qua đêm rồi cho vào nồi nấu nhừ thành cháo.,
+          Ướp thịt heo với một ít hạt nêm và muối. Cải thìa rửa sạch, cắt nhỏ.,
+          Cháo chín thì cho thịt heo, cải thìa vào nấu cùng.,
+          Đun hỗn hợp cháo trong 10 phút thì tắt bếp.,
+          Múc cháo ra chén, thêm 1 muỗng dầu ô liu và ngò rí là hoàn thành món ăn dặm từ đậu lăng cho bé.
+        ]
+      }
+    ]
+  },
+  {
+    id hat-sen,
+    name Hạt sen,
+    altName Lotus seed,
+    category hat-dinh-duong,
+    ageStart 8,
+    image assetsimageshat-sen.jpg,
+    emojiIcon 🌰,
+    color #f2d16b,
+    nutrition [Magiê, Phốt pho, Protein, Chất chống oxy hoá],
+    benefits Giúp bé ngủ ngon hơn, an thần nhẹ, hỗ trợ phát triển xương và hệ thần kinh.,
+    soakTime Ngâm 2–3 tiếng,
+    cookTime Hầm trong 40–60 phút,
+    prep [
+      Hạt sen bỏ tâm sen (nếu có) để tránh vị đắng.,
+      Ngâm 2–3 tiếng rồi hấpluộc chín nhừ.,
+      Tán nhuyễn bằng thìa hoặc xay mịn theo độ thô của bé.
+    ],
+    notes Nhớ loại bỏ tâm sen (phần mầm xanh bên trong) vì có vị đắng và không phù hợp cho bé nhỏ.,
+    recipes [
+      {
+        title Cháo lươn nấu hạt sen,
+        ingredients [50g gạo tẻ, 20g hạt sen, 10g thịt lươn làm sẵn, Dầu cá cho bé],
+        steps [
+          Gạo ngâm trong 30 phút cho nở rồi vo sạch.,
+          Cho hạt sen vào hấp hoặc luộc chín nhừ và dùng thìa tán nhuyễn.,
+          Nấu gạo với 400ml nước thành cháo chín nhừ.,
+          Cho thịt lươn vào hấp cách thủy chín và xay nhuyễn.,
+          Đặt chảo lên bếp, cho dầu ăn và thịt lươn vào xào cùng gia vị cho chín thì tắt bếp.,
+          Khi cháo đã sôi thì cho hạt sen, thịt lươn vào đảo đều. Đun thêm 5 phút nữa thì tắt bếp.
+        ]
+      }
+    ]
+  },
+  {
+    id dau-ha-lan,
+    name Đậu Hà Lan,
+    altName Green peas,
+    category dau,
+    ageStart 6,
+    image assetsimagesdau-ha-lan.jpg,
+    emojiIcon 🟢,
+    color #8fc35a,
+    nutrition [Vitamin K, Vitamin C, Chất xơ, Lutein tốt cho mắt],
+    benefits Tốt cho thị giác và hệ miễn dịch của bé, dễ ăn và có vị ngọt tự nhiên hấp dẫn.,
+    soakTime Ngâm qua đêm,
+    cookTime Hầm trong 40–60 phút,
+    prep [
+      Đậu Hà Lan rửa sạch, để ráo rồi hấp chín.,
+      Ngâm qua đêm, hầm 40–60 phút cho chín nhừ rồi rây mịn.,
+      Kết hợp cùng cháo và đạm động vật khi nấu.
+    ],
+    notes Nên rây mịn qua rây lọc để loại bỏ phần vỏ đậu, tránh gây khó tiêu cho bé.,
+    recipes [
+      {
+        title Cháo đậu Hà Lan sườn heo,
+        ingredients [30g gạo tẻ, 20g hạt đậu Hà Lan, 100g sườn heo],
+        steps [
+          Rửa sạch sườn heo rồi chặt khúc nhỏ vừa ăn. Rửa sạch đậu Hà Lan để ráo, rồi hấp chín.,
+          Bắc nồi lên bếp, cho sườn vào nồi, thêm nước rồi hầm cho sườn chín mềm.,
+          Khi sườn đã chín, tắt bếp, vớt sườn ra để nguội bớt, rồi gỡ thịt, bỏ xương, xé nhỏ thịt cho vừa ăn.,
+          Cho gạo vào nồi nước hầm sườn rồi nấu thành cháo.,
+          Đậu Hà Lan ngâm qua đêm, hầm 40–60 phút cho chín nhừ rồi rây mịn, sau đó cho cùng thịt vào nồi cháo, khuấy đều.,
+          Tắt bếp, múc cháo đậu Hà Lan sườn heo ra chén, cho bé thưởng thức khi cháo còn nóng.
+        ]
+      }
+    ]
+  },
+  {
+    id hat-chia,
+    name Hạt chia,
+    altName Chia seed,
+    category hat-dinh-duong,
+    ageStart 8,
+    image httpswww.vinmec.comstaticuploadssmall_20201117_215416_192410_hat_chia_max_1800x1800_jpg_70034756dd.jpg,
+    emojiIcon ⚫,
+    color #6b6b6b,
+    nutrition [Omega-3, Chất xơ, Canxi, Chất chống oxy hoá],
+    benefits Tốt cho não bộ và hệ tiêu hoá, giúp bé làm quen với kết cấu sánh dẻo trong bữa ăn dặm.,
+    soakTime Ngâm nước ấm 10 phút hoặc rắc trực tiếp vào thức ăn,
+    cookTime Không cần nấu — dùng trực tiếp sau khi nở,
+    prep [
+      Ngâm hạt chia trong nước ấm khoảng 10 phút cho nở hoàn toàn.,
+      Có thể rắc trực tiếp vào cháo, sữa chua hoặc sinh tố của bé.,
+      Khuấy đều trước khi cho bé ăn để hạt phân bố đều.
+    ],
+    notes Phải ngâm nở hoàn toàn trước khi cho bé ăn để tránh hóc nghẹn, không dùng quá nhiều vì dễ gây đầy bụng.,
+    recipes [
+      {
+        title Váng sữa chuối hạt chia,
+        ingredients [Chuối chín ½ quả, Sữa chua không đường 2 thìa canh, Hạt chia 1 thìa cà phê (đã ngâm nở)],
+        steps [
+          Ngâm hạt chia trong nước ấm khoảng 10 phút cho nở mềm.,
+          Chuối chín bóc vỏ, nghiền thật nhuyễn mịn.,
+          Trộn đều chuối nghiền với sữa chua không đường.,
+          Cho hạt chia đã ngâm nở vào, khuấy đều.,
+          Cho bé thưởng thức ngay, có thể bảo quản lạnh và dùng trong ngày.
+        ]
+      }
+    ],
+    usage Rắc vào cháo, sữa chua hoặc sinh tố sau khi đã ngâm nở mềm.
+  },
+  {
+    id diem-mach,
+    name Diêm mạch,
+    altName Quinoa,
+    category ngu-coc,
+    ageStart 7,
+    image assetsimagesdiem-mach.jpg,
+    emojiIcon 🌾,
+    color #d8c48f,
+    nutrition [Protein hoàn chỉnh, Sắt, Chất xơ, Không chứa gluten],
+    benefits Cung cấp đủ 9 axit amin thiết yếu, hỗ trợ phát triển cơ bắp và trí não toàn diện cho bé.,
+    soakTime Ngâm 2 tiếng,
+    cookTime Nấu trong 15 phút,
+    prep [
+      Diêm mạch (quinoa) rửa sạch nhiều lần để loại bỏ vị đắng tự nhiên (saponin).,
+      Ngâm 2 tiếng rồi nấu với nước theo tỉ lệ 11,5.,
+      Kết hợp cùng thịtcá và rau củ khi nấu cháo.
+    ],
+    notes Vorửa kỹ nhiều lần trước khi nấu để hạt quinoa không bị đắng.,
+    recipes [
+      {
+        title Cháo diêm mạch thịt gà,
+        ingredients [Hạt diêm mạch (quinoa) 150g, Thịt gà 100g, Trứng gà luộc nửa quả, Dầu ô liu 1 muỗng canh, Tỏi băm nhuyễn 4 tép, Gừng 1 củ nhỏ, Hành tây nửa củ],
+        steps [
+          Hạt diêm mạch (quinoa) rửa sạch, ngâm 2 tiếng rồi với nước theo tỉ lệ 11,5.,
+          Cho dầu ô liu, tỏi, gừng, hành tây vào chảo xào. Tiếp đó, cho thịt gà vào xào chín.,
+          Hạt diêm mạch (quinoa) gần chín thì cho thịt gà, để lửa liu riu khoảng 10 phút thì tắt bếp.,
+          Múc cháo ra chén rồi cho bé thưởng thức ngay món ăn dặm từ hạt diêm mạch (quinoa).
+        ]
+      }
+    ]
+  },
+  {
+    id vung-ngoc,
+    name Vừng ngọc,
+    altName Sesame,
+    category hat-dinh-duong,
+    ageStart 8,
+    image httpscdn.hellobacsi.comwp-contentuploads202204chao-bap-cho-be.jpgw=1400&q=100,
+    emojiIcon 🟤,
+    color #b08d57,
+    nutrition [Canxi, Sắt, Chất béo tốt, Kẽm],
+    benefits Bổ sung canxi tự nhiên giúp bé phát triển xương và răng chắc khoẻ.,
+    soakTime Không cần ngâm — rang chín trước khi dùng,
+    cookTime Rắc trực tiếp hoặc nấu cùng thức ăn,
+    prep [
+      Rang chín vừng trên lửa nhỏ đến khi dậy mùi thơm.,
+      Giã hoặc nghiền nhỏ để bé dễ tiêu hoá và hấp thụ canxi tốt hơn.,
+      Rắc trực tiếp vào món ăn hoặc nấu cùng thức ăn.
+    ],
+    notes Nên giãnghiền nhỏ thay vì để nguyên hạt để tránh hóc và giúp bé hấp thụ dưỡng chất tốt hơn.,
+    recipes [],
+    usage Rang chín sau đó rắc trực tiếp vào món ăn, hoặc nấu cùng thức ăn.
+  },
+  {
+    id kieu-mach,
+    name Kiều mạch,
+    altName Buckwheat,
+    category ngu-coc,
+    ageStart 8,
+    image assetsimageskieu-mach.jpg,
+    emojiIcon 🌾,
+    color #c7a97a,
+    nutrition [Rutin (chống oxy hoá), Chất xơ, Magiê, Không chứa gluten],
+    benefits Hỗ trợ tim mạch và tiêu hoá, cung cấp năng lượng bền vững cho bé hoạt động cả ngày.,
+    soakTime Ngâm 4–6 tiếng hoặc qua đêm,
+    cookTime Nấu trong 15–20 phút,
+    prep [
+      Rửa sạch hạt kiều mạch, ngâm nước 4–6 tiếng hoặc qua đêm.,
+      Nấu trong nước sôi 15–20 phút đến khi hạt chín mềm.,
+      Kết hợp cùng thịt và rau củ khi nấu cháo.
+    ],
+    notes Kiều mạch có tính hàn nhẹ, nên nấu chín kỹ và cho bé ăn với lượng vừa phải.,
+    recipes [
+      {
+        title Cháo kiều mạch thịt bò,
+        ingredients [Hạt kiều mạch, ¼ chén thịt bò băm nhỏ, 1 củ khoai tây, Nước dashi],
+        steps [
+          Rửa sạch hạt kiều mạch, ngâm nước 4–6 tiếng hoặc qua đêm.,
+          Cho hạt kiều mạch vào nồi nước sôi và nấu trong 15–20 phút cho đến khi hạt chín mềm.,
+          Xào thịt bò băm cho đến khi chín đều. Cắt nhỏ khoai tây và cho vào xào cùng với thịt bò cho đến khi khoai tây mềm.,
+          Sau khi kiều mạch đã chín, thêm thịt bò và khoai tây xào vào nồi cháo. Tiếp tục nấu cháo trong 10–15 phút nữa, khuấy đều để các nguyên liệu hòa quyện vào nhau và cháo đạt độ sánh mịn mong muốn. Khi cháo đã chín mềm, tắt bếp và để nguội bớt trước khi cho bé ăn.
+        ]
+      }
+    ]
+  },
+  {
+    id yen-mach,
+    name Yến mạch,
+    altName Oat,
+    category ngu-coc,
+    ageStart 6,
+    image assetsimagesyen-mach.jpg,
+    emojiIcon 🌾,
+    color #e6d3a3,
+    nutrition [Beta-glucan (chất xơ hoà tan), Sắt, Kẽm, Tốt cho tim mạch],
+    benefits Dễ tiêu hoá, phù hợp cho bé mới ăn dặm, hỗ trợ hệ tim mạch và đường ruột khoẻ mạnh.,
+    soakTime Ngâm 15 phút,
+    cookTime Nấu trong 5–10 phút,
+    prep [
+      Ngâm yến mạch trong nước khoảng 15 phút để làm mềm hạt.,
+      Nấu cùng nước hoặc nước dùng đến khi sánh mịn.,
+      Kết hợp cùng đạm và rau củ xay nhuyễn khi nấu.
+    ],
+    notes Chọn yến mạch cán mỏng (rolled oats) để dễ nấu mềm và phù hợp với bé mới ăn dặm.,
+    recipes [
+      {
+        title Cháo yến mạch nấu tôm,
+        ingredients [3 thìa yến mạch, 50g tôm tươi, 2–3 lá cải ngọt],
+        steps [
+          Ngâm yến mạch trong nước khoảng 15 phút để làm mềm hạt.,
+          Tiếp đó, mẹ bóc vỏ tôm và nhớ rút chỉ ở lưng. Sau đó, rửa sạch và băm nhuyễn tôm.,
+          Dùng nước sạch rửa cải ngọt rồi xay nhuyễn, lọc lại bằng rây để cải mịn.,
+          Cho 200ml nước lọc vào nồi đun và cho tôm vào khuấy đều 5 phút khi nước sôi.,
+          Bắt đầu cho yến mạch vào và khuấy hỗn hợp đều tay.,
+          Cuối cùng, thêm một ít cải ngọt và một ít gia vị là đã hoàn thành món ngon cho bé.
+        ]
+      }
+    ]
+  },
+
+   ---------- 4 LOẠI ĐẬU BỔ SUNG THEO YÊU CẦU ---------- 
+  {
+    id dau-xanh,
+    name Đậu xanh,
+    altName Mung bean,
+    category dau,
+    ageStart 6,
+    image httpscdn.eva.vnupload1-2021images2021-01-20image1-1611136080-934-width600height400.png,
+    emojiIcon 🟢,
+    color #a3c94a,
+    nutrition [Đạm thực vật, Vitamin B1, B2, Kali, Chất xơ, Tính mát],
+    benefits Thanh nhiệt, hỗ trợ tiêu hoá, ngừa táo bón và cung cấp năng lượng nhẹ nhàng cho bé.,
+    soakTime Ngâm 2–4 tiếng (đậu xanh cà vỏ ngâm nhanh hơn),
+    cookTime Nấu trong 20–30 phút,
+    prep [
+      Vo sạch đậu xanh, ngâm 2–4 tiếng cho mềm.,
+      Nấu cùng gạo hoặc hấp riêng đến khi chín nhừ.,
+      Tánxay nhuyễn theo độ thô phù hợp với độ tuổi của bé.
+    ],
+    notes Nên chọn đậu xanh cà vỏ (đã tách vỏ) để bé dễ tiêu hoá và cháo mịn hơn.,
+    recipes [
+      {
+        title Cháo đậu xanh bí đỏ,
+        ingredients [Gạo tẻ 30g, Đậu xanh cà vỏ 20g, Bí đỏ 50g, Dầu ăn dặm cho bé],
+        steps [
+          Đậu xanh vo sạch, ngâm 2 tiếng cho mềm.,
+          Bí đỏ gọt vỏ, rửa sạch, cắt miếng nhỏ, hấp chín.,
+          Gạo và đậu xanh cho vào nồi nấu cùng nước đến khi chín nhừ thành cháo.,
+          Bí đỏ hấp chín tánxay nhuyễn rồi trộn đều vào cháo.,
+          Thêm 1 thìa dầu ăn dặm, khuấy đều, tắt bếp và cho bé thưởng thức khi còn ấm.
+        ]
+      },
+      {
+        title Cháo đậu xanh thịt gà,
+        ingredients [Gạo tẻ 30g, Đậu xanh cà vỏ 20g, Thịt ức gà 30g, Hành lá],
+        steps [
+          Đậu xanh ngâm 2 tiếng, vo sạch.,
+          Thịt gà luộc chín, xé nhỏ hoặc băm nhuyễn.,
+          Gạo và đậu xanh nấu nhừ thành cháo cùng nước luộc gà.,
+          Cho thịt gà vào nấu cùng thêm 5 phút.,
+          Tắt bếp, rắc hành lá băm nhỏ, để nguội bớt rồi cho bé ăn.
+        ]
+      },
+      {
+        title Cháo đậu xanh cá hồi,
+        ingredients [Gạo tẻ 30g, Đậu xanh cà vỏ 20g, Cá hồi phi lê 30g, Sữa tươi không đường (khử tanh cá)],
+        steps [
+          Cá hồi ngâm sữa tươi 15 phút để khử mùi tanh, rửa sạch, hấp chín, tán nhuyễn.,
+          Đậu xanh ngâm 2 tiếng, nấu nhừ cùng gạo thành cháo.,
+          Cho cá hồi đã tán nhuyễn vào nồi cháo, khuấy đều, đun thêm 3–5 phút.,
+          Tắt bếp, thêm 1 thìa dầu ô liu, để nguội bớt trước khi cho bé dùng.
+        ]
+      },
+      {
+        title Cháo đậu xanh yến mạch,
+        ingredients [Yến mạch cán mỏng 20g, Đậu xanh cà vỏ 20g, Nước dùng rau củ],
+        steps [
+          Đậu xanh ngâm 2 tiếng cho mềm.,
+          Yến mạch ngâm nước 15 phút.,
+          Nấu đậu xanh với nước dùng rau củ đến khi chín nhừ.,
+          Cho yến mạch vào nấu thêm 5–10 phút đến khi sánh mịn.,
+          Tắt bếp, để nguội bớt rồi cho bé thưởng thức.
+        ]
+      }
+    ]
+  },
+  {
+    id dau-do,
+    name Đậu đỏ,
+    altName Adzuki bean,
+    category dau,
+    ageStart 7,
+    image httpscdn.tgdd.vnFiles2018120311353823-cach-nau-chao-dau-do--18-760x367.jpg,
+    emojiIcon 🔴,
+    color #b5432f,
+    nutrition [Sắt, Kali, Chất xơ, Protein, Ít chất béo],
+    benefits Bổ máu, hỗ trợ tiêu hoá và tốt cho hệ tim mạch đang phát triển của bé.,
+    soakTime Ngâm qua đêm (6–8 tiếng),
+    cookTime Hầm trong 40–45 phút (hoặc 20 phút nếu dùng nồi áp suất),
+    prep [
+      Đậu đỏ rửa sạch, ngâm qua đêm cho hạt nở đều.,
+      Hầm đến khi mềm nhừ, dễ tán nhuyễn.,
+      Kết hợp cùng cháo, thịt hoặc rau củ khi nấu.
+    ],
+    notes Đậu đỏ khá cứng, cần hầm kỹ và tánxay nhuyễn hoàn toàn trước khi cho bé ăn.,
+    recipes [
+      {
+        title Cháo đậu đỏ bí đỏ,
+        ingredients [Gạo tẻ 30g, Đậu đỏ 20g, Bí đỏ 50g],
+        steps [
+          Đậu đỏ ngâm qua đêm, rửa sạch.,
+          Hầm đậu đỏ trong 40 phút đến khi mềm nhừ.,
+          Bí đỏ hấp chín, tán nhuyễn.,
+          Nấu gạo thành cháo, cho đậu đỏ đã hầm và bí đỏ vào khuấy đều.,
+          Đun thêm 5 phút, tắt bếp, để nguội bớt cho bé ăn.
+        ]
+      },
+      {
+        title Cháo đậu đỏ thịt bò,
+        ingredients [Gạo tẻ 30g, Đậu đỏ 20g, Thịt bò băm 30g, Dầu ô liu],
+        steps [
+          Đậu đỏ ngâm qua đêm, hầm mềm 40 phút, tán nhuyễn.,
+          Thịt bò băm nhỏ, xào chín với chút dầu ăn dặm.,
+          Nấu cháo trắng từ gạo, cho đậu đỏ và thịt bò vào khuấy đều.,
+          Đun thêm 5–7 phút cho chín đều.,
+          Tắt bếp, thêm 1 thìa dầu ô liu, để nguội bớt trước khi cho bé ăn.
+        ]
+      },
+      {
+        title Cháo đậu đỏ hạt sen,
+        ingredients [Gạo tẻ 30g, Đậu đỏ 20g, Hạt sen tươikhô 20g],
+        steps [
+          Đậu đỏ ngâm qua đêm; hạt sen ngâm 2–3 tiếng.,
+          Hầm đậu đỏ và hạt sen cùng nhau khoảng 40 phút cho mềm nhừ.,
+          Tán hoặc xay nhuyễn hỗn hợp đậu sen.,
+          Nấu cháo trắng, trộn hỗn hợp đậu sen vào, khuấy đều.,
+          Đun thêm 5 phút, tắt bếp, để nguội bớt cho bé dùng.
+        ]
+      },
+      {
+        title Cháo đậu đỏ gạo lứt,
+        ingredients [Gạo lứt 30g, Đậu đỏ 20g, Nước dùng rau củ],
+        steps [
+          Gạo lứt vo sạch, ngâm 4–6 tiếng cho mềm.,
+          Đậu đỏ ngâm qua đêm, hầm riêng 40 phút cho mềm.,
+          Nấu gạo lứt với nước dùng rau củ đến khi nhừ (gạo lứt nấu lâu hơn gạo trắng).,
+          Cho đậu đỏ đã hầm vào, khuấy đều, đun thêm 10 phút.,
+          Tắt bếp, xay hoặc tán theo độ thô phù hợp với bé, để nguội bớt trước khi ăn.
+        ]
+      }
+    ]
+  },
+  {
+    id dau-trang,
+    name Đậu trắng,
+    altName White kidney bean,
+    category dau,
+    ageStart 8,
+    image httpsencrypted-tbn0.gstatic.comimagesq=tbnANd9GcRWQOLBOY8y8seQWycgfrgUXsRh8JkEwuDYS4QnmP5WMAC0Rt5mLmx6Tto&s=10,
+    emojiIcon ⚪,
+    color #d8cfa8,
+    nutrition [Protein, Chất xơ, Canxi, Sắt, Folate],
+    benefits Hỗ trợ phát triển xương và hệ tiêu hoá khoẻ mạnh nhờ hàm lượng chất xơ và canxi dồi dào.,
+    soakTime Ngâm qua đêm (8 tiếng),
+    cookTime Hầm trong 45–60 phút,
+    prep [
+      Đậu trắng rửa sạch, ngâm qua đêm cho hạt nở đều.,
+      Hầm đến khi mềm nhừ hoàn toàn.,
+      Tánxay nhuyễn kỹ trước khi trộn vào cháo.
+    ],
+    notes Đậu trắng hạt to, cần hầm kỹ hơn các loại đậu khác và tán thật nhuyễn để bé không bị hóc.,
+    recipes [
+      {
+        title Cháo đậu trắng thịt gà,
+        ingredients [Gạo tẻ 30g, Đậu trắng 20g, Thịt ức gà 30g],
+        steps [
+          Đậu trắng ngâm qua đêm, rửa sạch.,
+          Hầm đậu trắng 45–50 phút đến khi mềm nhừ, tán nhuyễn.,
+          Thịt gà luộc chín, xébăm nhỏ.,
+          Nấu cháo trắng, cho đậu trắng và thịt gà vào khuấy đều.,
+          Đun thêm 5–7 phút, tắt bếp, để nguội bớt cho bé ăn.
+        ]
+      },
+      {
+        title Cháo đậu trắng bí xanh,
+        ingredients [Gạo tẻ 30g, Đậu trắng 20g, Bí xanh 40g],
+        steps [
+          Đậu trắng ngâm qua đêm, hầm mềm 45 phút, tán nhuyễn.,
+          Bí xanh gọt vỏ, cắt nhỏ, hấp chín, nghiền nhuyễn.,
+          Nấu cháo trắng, cho đậu trắng và bí xanh vào khuấy đều.,
+          Đun thêm 5 phút cho hòa quyện.,
+          Tắt bếp, thêm chút dầu ăn dặm, để nguội bớt cho bé dùng.
+        ]
+      },
+      {
+        title Cháo đậu trắng cá tuyết,
+        ingredients [Gạo tẻ 30g, Đậu trắng 20g, Cá tuyết phi lê 30g],
+        steps [
+          Đậu trắng ngâm qua đêm, hầm mềm, tán nhuyễn.,
+          Cá tuyết hấp chín, gỡ bỏ xương (nếu có), tán nhuyễn.,
+          Nấu cháo trắng, cho đậu trắng vào khuấy đều, đun 5 phút.,
+          Cho cá tuyết vào, đun thêm 3 phút.,
+          Tắt bếp, thêm 1 thìa dầu ô liu, để nguội bớt trước khi cho bé ăn.
+        ]
+      },
+      {
+        title Cháo đậu trắng khoai tây,
+        ingredients [Gạo tẻ 30g, Đậu trắng 20g, Khoai tây 40g],
+        steps [
+          Đậu trắng ngâm qua đêm, hầm mềm, tán nhuyễn.,
+          Khoai tây gọt vỏ, hấp chín, nghiền nhuyễn.,
+          Nấu cháo trắng, cho đậu trắng và khoai tây vào khuấy đều.,
+          Đun thêm 5 phút cho cháo sánh mịn.,
+          Tắt bếp, để nguội bớt rồi cho bé thưởng thức.
+        ]
+      }
+    ]
+  },
+  {
+    id dau-den,
+    name Đậu đen,
+    altName Black bean,
+    category dau,
+    ageStart 8,
+    image httpscdn.tgdd.vn202108CookProduct1200chao-1200x676.jpg,
+    emojiIcon ⚫,
+    color #3a3630,
+    nutrition [Anthocyanin (chống oxy hoá), Sắt, Protein, Chất xơ],
+    benefits Bổ thận, ngừa thiếu máu và tốt cho tim mạch nhờ nhóm chất chống oxy hoá tự nhiên.,
+    soakTime Ngâm qua đêm (8 tiếng),
+    cookTime Hầm trong 45–60 phút,
+    prep [
+      Đậu đen rửa sạch, ngâm qua đêm cho hạt nở đều.,
+      Hầm đến khi mềm nhừ hoàn toàn.,
+      Tánxay nhuyễn kỹ trước khi trộn vào cháo.
+    ],
+    notes Chọn đậu đen hạt xanh lòng để cháo có vị bùi và bổ dưỡng hơn; cần hầm kỹ và tán nhuyễn hoàn toàn.,
+    recipes [
+      {
+        title Cháo đậu đen thịt bò,
+        ingredients [Gạo tẻ 30g, Đậu đen 20g, Thịt bò băm 30g],
+        steps [
+          Đậu đen ngâm qua đêm, hầm mềm 45 phút, tán nhuyễn.,
+          Thịt bò băm xào chín với chút dầu ăn dặm.,
+          Nấu cháo trắng, cho đậu đen và thịt bò vào khuấy đều.,
+          Đun thêm 5–7 phút cho chín đều.,
+          Tắt bếp, để nguội bớt trước khi cho bé ăn.
+        ]
+      },
+      {
+        title Cháo đậu đen bí đỏ,
+        ingredients [Gạo tẻ 30g, Đậu đen 20g, Bí đỏ 50g],
+        steps [
+          Đậu đen ngâm qua đêm, hầm mềm, tán nhuyễn.,
+          Bí đỏ hấp chín, nghiền nhuyễn.,
+          Nấu cháo trắng, cho đậu đen và bí đỏ vào khuấy đều.,
+          Đun thêm 5 phút cho hòa quyện.,
+          Tắt bếp, để nguội bớt rồi cho bé dùng.
+        ]
+      },
+      {
+        title Cháo đậu đen gạo lứt,
+        ingredients [Gạo lứt 30g, Đậu đen 20g, Nước dùng rau củ],
+        steps [
+          Gạo lứt ngâm 4–6 tiếng; đậu đen ngâm qua đêm.,
+          Hầm đậu đen riêng 45 phút cho mềm nhừ.,
+          Nấu gạo lứt với nước dùng rau củ đến khi nhừ.,
+          Cho đậu đen vào, khuấy đều, đun thêm 10 phút.,
+          Tắt bếp, tánxay theo độ thô phù hợp, để nguội bớt cho bé ăn.
+        ]
+      },
+      {
+        title Cháo đậu đen yến mạch,
+        ingredients [Yến mạch cán mỏng 20g, Đậu đen 20g, Nước lọc],
+        steps [
+          Đậu đen ngâm qua đêm, hầm mềm 45 phút, tán nhuyễn.,
+          Yến mạch ngâm nước 15 phút cho mềm.,
+          Đun sôi nước, cho yến mạch vào nấu 5–10 phút đến sánh mịn.,
+          Cho đậu đen đã tán vào khuấy đều, đun thêm 3–5 phút.,
+          Tắt bếp, để nguội bớt rồi cho bé thưởng thức.
+        ]
+      }
+    ]
+  }
+];
+
+const CATEGORY_LABEL = {
+  ngu-coc Ngũ cốc,
+  hat-dinh-duong Hạt dinh dưỡng,
+  dau Các loại đậu
+};
+
+const CATEGORY_ICON = {
+  ngu-coc 🌾,
+  hat-dinh-duong 🌰,
+  dau 🫘
+};
+
+ ---------- 2. TIỆN ÍCH ---------- 
+
+function removeDiacritics(str) {
+  return str
+    .normalize(NFD)
+    .replace([̀-ͯ]g, )
+    .replace(đg, d)
+    .replace(Đg, D)
+    .toLowerCase();
+}
+
+function ageLabel(n) {
+  return n + M+;
+}
+
+ ---------- 3. STATE ---------- 
+
+const state = {
+  search ,
+  age all,
+  group all,
+  tableSort { key name, dir 1 },
+  tableFilter 
+};
+
+ ---------- 4. RENDER THẺ (CARD) ---------- 
+
+function cardMediaHTML(item) {
+  if (item.image) {
+    return `img src=${item.image} alt=Món ăn dặm chế biến từ ${item.name} loading=lazy width=640 height=315`;
+  }
+  return `div class=card-media-fallback style=background${item.color}22;
+      span style=color${item.color}${item.emojiIcon}span
+    div`;
+}
+
+function recipeAccordionHTML(item, recipe, idx) {
+  const panelId = `${item.id}-recipe-${idx}`;
+  return `
+  div class=recipe-accordion
+    button class=recipe-accordion-header aria-expanded=false data-target=${panelId}
+      span🍲 ${recipe.title}span
+      span class=chevron▾span
+    button
+    div class=recipe-accordion-panel id=${panelId} hidden
+      div class=recipe-block
+        h5Nguyên liệuh5
+        ul class=bullet-list
+          ${recipe.ingredients.map((i) = `li${i}li`).join()}
+        ul
+      div
+      div class=recipe-block
+        h5Cách nấuh5
+        ol class=step-list
+          ${recipe.steps.map((s) = `li${s}li`).join()}
+        ol
+      div
+    div
+  div`;
+}
+
+function cardHTML(item) {
+  const detailId = `detail-${item.id}`;
+  const recipesHTML = item.recipes && item.recipes.length
+     `div class=card-section
+         h4📖 Công thức cháo gợi ý (${item.recipes.length})h4
+         ${item.recipes.map((r, i) = recipeAccordionHTML(item, r, i)).join()}
+       div`
+     item.usage
+       `div class=card-section
+           h4💡 Cách dùngh4
+           p class=highlight-box${item.usage}p
+         div`
+       ;
+
+  return `
+  article class=seed-card data-id=${item.id} data-name=${removeDiacritics(item.name)} data-age=${item.ageStart} data-group=${item.category}
+    div class=card-media${cardMediaHTML(item)}
+      span class=badge badge-age${ageLabel(item.ageStart)}span
+      span class=badge badge-group${CATEGORY_ICON[item.category]} ${CATEGORY_LABEL[item.category]}span
+    div
+    div class=card-body
+      h3 class=card-title${item.name} span class=alt-name(${item.altName})spanh3
+
+      div class=chip-row
+        span class=chip💧 Ngâm ${item.soakTime}span
+        span class=chip🔥 Nấu ${item.cookTime}span
+      div
+
+      p class=card-benefit${item.benefits}p
+
+      div class=tag-row
+        ${item.nutrition.map((n) = `span class=tag✨ ${n}span`).join()}
+      div
+
+      button class=btn-expand aria-expanded=false data-target=${detailId}
+        Xem chi tiết &amp; công thức span class=chevron▾span
+      button
+
+      div class=card-detail id=${detailId} hidden
+        div class=card-section
+          h4🥣 Cách sơ chếh4
+          ul class=bullet-list
+            ${item.prep.map((p) = `li${p}li`).join()}
+          ul
+        div
+        div class=card-section
+          h4⚠️ Lưu ýh4
+          p class=highlight-box${item.notes}p
+        div
+        ${recipesHTML}
+      div
+    div
+  article`;
+}
+
+function renderCards() {
+  const grid = document.getElementById(cardGrid);
+  const filtered = filterSeeds();
+  if (!filtered.length) {
+    grid.innerHTML = `p class=empty-state😔 Không tìm thấy loại hạtđậu phù hợp. Hãy thử từ khoá hoặc bộ lọc khác.p`;
+    return;
+  }
+  grid.innerHTML = filtered.map(cardHTML).join();
+  document.getElementById(resultCount).textContent = `${filtered.length} loại`;
+}
+
+function filterSeeds() {
+  const q = removeDiacritics(state.search.trim());
+  return SEEDS.filter((item) = {
+    const matchesSearch = !q  removeDiacritics(item.name).includes(q)  removeDiacritics(item.altName).includes(q);
+    const matchesAge = state.age === all  item.ageStart === Number(state.age);
+    const matchesGroup = state.group === all  item.category === state.group;
+    return matchesSearch && matchesAge && matchesGroup;
+  });
+}
+
+ ---------- 5. RENDER BẢNG SO SÁNH ---------- 
+
+function tableRowsData() {
+  let rows = SEEDS.filter((item) = {
+    const q = removeDiacritics(state.tableFilter.trim());
+    return !q  removeDiacritics(item.name).includes(q);
+  });
+  const { key, dir } = state.tableSort;
+  rows = rows.slice().sort((a, b) = {
+    let va, vb;
+    if (key === name) { va = a.name; vb = b.name; }
+    else if (key === age) { va = a.ageStart; vb = b.ageStart; }
+    else if (key === soak) { va = a.soakTime; vb = b.soakTime; }
+    else if (key === cook) { va = a.cookTime; vb = b.cookTime; }
+    else if (key === group) { va = CATEGORY_LABEL[a.category]; vb = CATEGORY_LABEL[b.category]; }
+    if (typeof va === string) return va.localeCompare(vb, vi)  dir;
+    return (va - vb)  dir;
+  });
+  return rows;
+}
+
+function renderTable() {
+  const tbody = document.getElementById(compareTableBody);
+  const rows = tableRowsData();
+  if (!rows.length) {
+    tbody.innerHTML = `trtd colspan=6 class=empty-stateKhông có dữ liệu phù hợp.tdtr`;
+    return;
+  }
+  tbody.innerHTML = rows.map((item) = {
+    const recipeNames = item.recipes && item.recipes.length
+       item.recipes.map((r) = r.title).join(, )
+       (item.usage  —);
+    return `tr
+      td data-label=Loại hạtstrong${item.emojiIcon} ${item.name}strongbrspan class=muted${CATEGORY_LABEL[item.category]}spantd
+      td data-label=Tuổi bắt đầuspan class=badge-inline${ageLabel(item.ageStart)}spantd
+      td data-label=Ngâm${item.soakTime}td
+      td data-label=Nấu${item.cookTime}td
+      td data-label=Dinh dưỡng nổi bật${item.nutrition.join(, )}td
+      td data-label=Gợi ý nấu${recipeNames}td
+    tr`;
+  }).join();
+}
+
+function updateSortIndicators() {
+  document.querySelectorAll(#compareTable th[data-sort]).forEach((th) = {
+    th.classList.remove(sort-asc, sort-desc);
+    if (th.dataset.sort === state.tableSort.key) {
+      th.classList.add(state.tableSort.dir === 1  sort-asc  sort-desc);
+    }
+  });
+}
+
+ ---------- 6. QUICK NAV (mục lục nhanh) ---------- 
+
+function renderQuickNav() {
+  const nav = document.getElementById(quickNavList);
+  nav.innerHTML = SEEDS.map(
+    (item) = `lia href=#card-${item.id} data-scrollto=${item.id}${item.emojiIcon} ${item.name}ali`
+  ).join();
+}
+
+ ---------- 7. EVENT WIRING ---------- 
+
+function initSearch() {
+  const input = document.getElementById(searchInput);
+  input.addEventListener(input, (e) = {
+    state.search = e.target.value;
+    renderCards();
+  });
+}
+
+function initFilters() {
+  document.querySelectorAll([data-age-filter]).forEach((btn) = {
+    btn.addEventListener(click, () = {
+      state.age = btn.dataset.ageFilter;
+      document.querySelectorAll([data-age-filter]).forEach((b) = b.classList.toggle(active, b === btn));
+      renderCards();
+    });
+  });
+  document.querySelectorAll([data-group-filter]).forEach((btn) = {
+    btn.addEventListener(click, () = {
+      state.group = btn.dataset.groupFilter;
+      document.querySelectorAll([data-group-filter]).forEach((b) = b.classList.toggle(active, b === btn));
+      renderCards();
+    });
+  });
+}
+
+function initCardInteractions() {
+   Event delegation cho toàn bộ grid mởđóng chi tiết thẻ + accordion công thức
+  document.getElementById(cardGrid).addEventListener(click, (e) = {
+    const expandBtn = e.target.closest(.btn-expand);
+    if (expandBtn) {
+      const panel = document.getElementById(expandBtn.dataset.target);
+      const isOpen = !panel.hidden;
+      panel.hidden = isOpen;
+      expandBtn.setAttribute(aria-expanded, String(!isOpen));
+      expandBtn.classList.toggle(is-open, !isOpen);
+      const card = expandBtn.closest(.seed-card);
+      card.classList.toggle(is-expanded, !isOpen);
+      return;
+    }
+    const accHeader = e.target.closest(.recipe-accordion-header);
+    if (accHeader) {
+      const panel = document.getElementById(accHeader.dataset.target);
+      const isOpen = !panel.hidden;
+      panel.hidden = isOpen;
+      accHeader.setAttribute(aria-expanded, String(!isOpen));
+      accHeader.classList.toggle(is-open, !isOpen);
+    }
+  });
+}
+
+function initQuickNavScroll() {
+  document.getElementById(quickNavList).addEventListener(click, (e) = {
+    const link = e.target.closest(a[data-scrollto]);
+    if (!link) return;
+    e.preventDefault();
+    const id = link.dataset.scrollto;
+     Đảm bảo thẻ đang hiển thị (bỏ mọi bộ lọc để chắc chắn tìm thấy)
+    state.search = ;
+    state.age = all;
+    state.group = all;
+    document.getElementById(searchInput).value = ;
+    document.querySelectorAll([data-age-filter]).forEach((b) = b.classList.toggle(active, b.dataset.ageFilter === all));
+    document.querySelectorAll([data-group-filter]).forEach((b) = b.classList.toggle(active, b.dataset.groupFilter === all));
+    renderCards();
+    requestAnimationFrame(() = {
+      const target = document.querySelector(`.seed-card[data-id=${id}]`);
+      if (target) {
+        target.scrollIntoView({ behavior smooth, block start });
+        target.classList.add(flash-highlight);
+        setTimeout(() = target.classList.remove(flash-highlight), 1500);
+      }
+    });
+    closeMobileNav();
+  });
+}
+
+function initTable() {
+  const filterInput = document.getElementById(tableFilterInput);
+  filterInput.addEventListener(input, (e) = {
+    state.tableFilter = e.target.value;
+    renderTable();
+  });
+  document.querySelectorAll(#compareTable th[data-sort]).forEach((th) = {
+    th.addEventListener(click, () = {
+      const key = th.dataset.sort;
+      if (state.tableSort.key === key) {
+        state.tableSort.dir = -1;
+      } else {
+        state.tableSort = { key, dir 1 };
+      }
+      updateSortIndicators();
+      renderTable();
+    });
+  });
+}
+
+function initBackToTop() {
+  const btn = document.getElementById(backToTop);
+  window.addEventListener(scroll, () = {
+    btn.classList.toggle(visible, window.scrollY  400);
+  });
+  btn.addEventListener(click, () = {
+    window.scrollTo({ top 0, behavior smooth });
+  });
+}
+
+function safeStorageGet(key) {
+  try { return localStorage.getItem(key); } catch (e) { return null; }
+}
+function safeStorageSet(key, value) {
+  try { localStorage.setItem(key, value); } catch (e) {  ignore storage blocked  }
+}
+
+function initDarkMode() {
+  const toggle = document.getElementById(darkModeToggle);
+  const saved = safeStorageGet(cafood-theme);
+  if (saved === dark) {
+    document.documentElement.classList.add(dark);
+    toggle.setAttribute(aria-pressed, true);
+  }
+  toggle.addEventListener(click, () = {
+    const isDark = document.documentElement.classList.toggle(dark);
+    toggle.setAttribute(aria-pressed, String(isDark));
+    safeStorageSet(cafood-theme, isDark  dark  light);
+  });
+}
+
+function initMobileNav() {
+  const menuBtn = document.getElementById(menuToggle);
+  const nav = document.getElementById(siteNav);
+  menuBtn.addEventListener(click, () = {
+    const isOpen = nav.classList.toggle(open);
+    menuBtn.setAttribute(aria-expanded, String(isOpen));
+  });
+  nav.querySelectorAll(a).forEach((a) = a.addEventListener(click, closeMobileNav));
+}
+
+function closeMobileNav() {
+  const nav = document.getElementById(siteNav);
+  const menuBtn = document.getElementById(menuToggle);
+  nav.classList.remove(open);
+  menuBtn.setAttribute(aria-expanded, false);
+}
+
+function initSmoothAnchors() {
+  document.querySelectorAll('a[href^=#]').forEach((a) = {
+    a.addEventListener(click, (e) = {
+      const id = a.getAttribute(href).slice(1);
+      const target = document.getElementById(id);
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior smooth, block start });
+        closeMobileNav();
+      }
+    });
+  });
+}
+
+ ---------- 8. KHỞI TẠO ---------- 
+
+document.addEventListener(DOMContentLoaded, () = {
+  document.getElementById(year).textContent = new Date().getFullYear();
+  const steps = [
+    renderQuickNav, renderCards, renderTable, updateSortIndicators,
+    initSearch, initFilters, initCardInteractions, initQuickNavScroll,
+    initTable, initBackToTop, initDarkMode, initMobileNav, initSmoothAnchors
+  ];
+   Chạy từng bước độc lập nếu một bước lỗi (vd trình duyệt chặn localStorage
+   khi xem trực tiếp qua file) thì các bước còn lại vẫn khởi tạo bình thường.
+  steps.forEach((fn) = {
+    try { fn(); } catch (err) { console.error(`[Châu An Food] Lỗi khi chạy ${fn.name}`, err); }
+  });
+});
